@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>kathirm.com</title>
-  <meta name="description" content="kathir meyyappan: info, world, anime">
+  <meta name="description" content="kathir meyyappan: info, world, krillion, anime">
   <link rel="icon" href="assets/favicon.ico">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -145,6 +145,12 @@
         radial-gradient(ellipse at 50% 50%, rgba(7, 8, 12, 0.4) 0%, rgba(7, 8, 12, 0.05) 45%, rgba(7, 8, 12, 0.5) 100%);
     }
 
+    .rides img {
+      width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated;
+    }
+    .rides.show { opacity: 0.75; }
+    .menu:has(#krillion:is(:hover, :focus-visible)) .item { background-color: rgba(7, 8, 12, 0.72); }
+
     /* ---- WORLD: an Elizabeth on each side walks up from the distance and stops ----
        The two are deliberately out of step: different gifs (the right one's walk cycle is
        rotated and a touch slower) and different speed profiles, though they set off together
@@ -267,6 +273,15 @@
       .item::before { display: none; }
       .socials { bottom: 24px; gap: 26px; }
     }
+    @media (max-height: 540px) {
+      .menu { gap: 10px; }
+      .item { padding-block: 9px; }
+    }
+    @media (max-height: 420px) {
+      .item .sub { display: none; }
+      .boot { top: 10px; }
+      .socials { bottom: 10px; }
+    }
     @media (prefers-reduced-motion: reduce) {
       .walker img, .walker.go img { animation: none; transform: none; filter: none; }
       .tv .screen.on { animation: none; transform: none; opacity: 1; }
@@ -290,13 +305,18 @@
       <span class="label">WORLD</span>
       <span class="sub">world.kathirm.com</span>
     </a>
+    <a class="item" id="krillion" href="https://krillion.kathirm.com" style="--accent: #ffd45b">
+      <span class="label">KRILLION</span>
+      <span class="sub">krillion.kathirm.com</span>
+    </a>
     <a class="item" id="anime" href="https://anime.kathirm.com" style="--accent: #ff6ec7">
       <span class="label">ANIME</span>
       <span class="sub">anime.kathirm.com</span>
     </a>
   </nav>
 
-  <div class="backdrop" aria-hidden="true">
+  <div class="backdrop rides" aria-hidden="true"><img alt=""></div>
+  <div class="backdrop world" aria-hidden="true">
     <canvas class="static" width="160" height="90"></canvas>
     <video muted playsinline preload="none"></video>
     <video muted playsinline preload="none"></video>
@@ -481,7 +501,7 @@
         'assets/world/war-jets-pound.mp4',
         'assets/world/war-end.mp4',
       ];
-      const backdrop = document.querySelector('.backdrop');
+      const backdrop = document.querySelector('.backdrop.world');
       const backdropSnow = snow(backdrop.querySelector('.static'));
       const order = shuffle([...CLIPS]);
       let [playing, standby] = backdrop.querySelectorAll('video');
@@ -523,6 +543,22 @@
           snowTimer = setTimeout(() => backdropSnow.stop(), 700);
         }
       };
+
+      if (canHover && !reduced) {
+        const rides = document.querySelector('.rides');
+        const img = rides.querySelector('img');
+        const clips = ['assets/krillion/racers.gif', 'assets/krillion/saucers.gif'];
+        let next = 0;
+        bind(document.getElementById('krillion'), () => {
+          if (img.hasAttribute('src')) return;
+          img.src = clips[next];
+          rides.classList.add('show');
+          next = (next + 1) % clips.length;
+        }, () => {
+          rides.classList.remove('show');
+          img.removeAttribute('src');
+        });
+      }
 
       // ---- ANIME: two TVs switch on, each showing a gif drawn at random from the pool ----
       const POOL = [
