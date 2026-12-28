@@ -145,9 +145,7 @@
         radial-gradient(ellipse at 50% 50%, rgba(7, 8, 12, 0.4) 0%, rgba(7, 8, 12, 0.05) 45%, rgba(7, 8, 12, 0.5) 100%);
     }
 
-    .rides img {
-      width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated;
-    }
+    .rides video { opacity: 1; image-rendering: pixelated; }
     .rides.show { opacity: 0.75; }
     .menu:has(#krillion:is(:hover, :focus-visible)) .item { background-color: rgba(7, 8, 12, 0.72); }
 
@@ -315,7 +313,9 @@
     </a>
   </nav>
 
-  <div class="backdrop rides" aria-hidden="true"><img alt=""></div>
+  <div class="backdrop rides" aria-hidden="true">
+    <video muted loop playsinline preload="none"></video>
+  </div>
   <div class="backdrop world" aria-hidden="true">
     <canvas class="static" width="160" height="90"></canvas>
     <video muted playsinline preload="none"></video>
@@ -546,17 +546,18 @@
 
       if (canHover && !reduced) {
         const rides = document.querySelector('.rides');
-        const img = rides.querySelector('img');
-        const clips = ['assets/krillion/racers.gif', 'assets/krillion/saucers.gif'];
+        const video = rides.querySelector('video');
+        const clips = ['assets/krillion/racers.mp4', 'assets/krillion/saucers.mp4'];
         let next = 0;
         bind(document.getElementById('krillion'), () => {
-          if (img.hasAttribute('src')) return;
-          img.src = clips[next];
-          rides.classList.add('show');
+          if (video.hasAttribute('src')) return;
+          video.src = clips[next];
+          video.play().then(() => rides.classList.add('show'), () => {});
           next = (next + 1) % clips.length;
         }, () => {
           rides.classList.remove('show');
-          img.removeAttribute('src');
+          video.removeAttribute('src');
+          video.load();
         });
       }
 
